@@ -6,76 +6,68 @@ import java.util.Arrays;
 public class Calculator {
     public static String calculate(String task) {
 
-        ArrayList<String> parts = new ArrayList<>(Arrays.asList(task.split(" ")));
+        ArrayList<String> tokens = new ArrayList<>(Arrays.asList(task.split(" ")));
 
-        int closeIndex = -1;
+        int closeIndex;
         int openIndex = -1;
 
-        for (int i = 0; i < parts.size(); i++) {
-            if (parts.get(i).equals(")")) {
+        for (int i = 0; i < tokens.size(); i++) {
+            if (tokens.get(i).equals(")")) {
                 closeIndex = i;
                 for (int j = i; j >= 0; j--) {
-                    if (parts.get(j).equals("(")) {
+                    if (tokens.get(j).equals("(")) {
                         openIndex = j;
                         break;
                     }
                 }
 
-                String subTask = String.join(" ", parts.subList(openIndex + 1, closeIndex));
-                String result = calculate(subTask);
+                String subProblem = String.join(" ", tokens.subList(openIndex + 1, closeIndex));
+                String result = calculate(subProblem);
 
-                parts.subList(openIndex, closeIndex + 1).clear();
-                parts.add(openIndex, result);
+                tokens.subList(openIndex, closeIndex + 1).clear();
+                tokens.add(openIndex, result);
 
-                return calculate(String.join(" ", parts));
+                return calculate(String.join(" ", tokens));
             }
         }
 
+        processOperators(tokens, "^");
+        processOperators(tokens, "*", "/");
+        processOperators(tokens, "+", "-");
+
+        return tokens.getFirst();
+    }
+
+    private static void replaceOldParts(ArrayList<String> tokens, int i, double result) {
+        tokens.remove(i + 1);
+        tokens.remove(i);
+        tokens.remove(i - 1);
+        tokens.add(i - 1, String.valueOf(result));
+    }
+
+    private static void processBinaryOperation(ArrayList<String> tokens, int i, String operator) {
+        double left = Double.parseDouble(tokens.get(i - 1));
+        double right = Double.parseDouble(tokens.get(i + 1));
+        double result = switch (operator) {
+            case "^" -> Math.pow(left, right);
+            case "*" -> left * right;
+            case "/" -> left / right;
+            case "+" -> left + right;
+            case "-" -> left - right;
+            default -> 0;
+        };
+        replaceOldParts(tokens, i, result);
+    }
+
+    private static void processOperators(ArrayList<String> parts, String... operators) {
         for (int i = 0; i < parts.size(); i++) {
-            if (parts.get(i).equals("^")) {
-                double result = Math.pow(Double.parseDouble(parts.get(i - 1)), Double.parseDouble(parts.get(i + 1)));
-                parts.remove(i + 1);
-                parts.remove(i);
-                parts.remove(i - 1);
-                parts.add(i - 1, String.valueOf(result));
-                i -= 2;
+            for (String operator : operators) {
+                if (parts.get(i).equals(operator)) {
+                    processBinaryOperation(parts, i, operator);
+                    i -= 2;
+                    break;
+                }
             }
         }
-
-        for (int i = 0; i < parts.size(); i++) {
-            if (parts.get(i).equals("*")) {
-                double result = Double.parseDouble(parts.get(i - 1)) * Double.parseDouble(parts.get(i + 1));
-                parts.remove(i + 1);
-                parts.remove(i);
-                parts.remove(i - 1);
-                parts.add(i - 1, String.valueOf(result));
-                i -= 2;
-            } else if (parts.get(i).equals("/")) {
-                double result = Double.parseDouble(parts.get(i - 1)) / Double.parseDouble(parts.get(i + 1));
-                parts.remove(i + 1);
-                parts.remove(i);
-                parts.remove(i - 1);
-                parts.add(i - 1, String.valueOf(result));
-                i -= 2;
-            }
-        }
-        for (int i = 0; i < parts.size(); i++) {
-            if (parts.get(i).equals("+")) {
-                double result = Double.parseDouble(parts.get(i - 1)) + Double.parseDouble(parts.get(i + 1));
-                parts.remove(i + 1);
-                parts.remove(i);
-                parts.remove(i - 1);
-                parts.add(i - 1, String.valueOf(result));
-                i -= 2;
-            } else if (parts.get(i).equals("-")) {
-                double result = Double.parseDouble(parts.get(i - 1)) - Double.parseDouble(parts.get(i + 1));
-                parts.remove(i + 1);
-                parts.remove(i);
-                parts.remove(i - 1);
-                parts.add(i - 1, String.valueOf(result));
-                i -= 2;
-            }
-        }
-        return parts.getFirst();
     }
 }

@@ -7,14 +7,14 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         IO.println("Welcome to the calculator!");
         while (true) {
-            IO.println("Please enter your task or \"exit\": ");
-            String task = scanner.nextLine();
+            IO.println("Please enter your problem or \"exit\": ");
+            String problem = scanner.nextLine();
 
-            if (task.equals("exit")) {
+            if (problem.equals("exit")) {
                 break;
             }
 
-            IO.println("Answer: " + Calculator.calculate(task));
+            IO.println("Answer: " + Calculator.calculate(problem));
         }
     }
 }
